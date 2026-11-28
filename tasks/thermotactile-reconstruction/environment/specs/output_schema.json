@@ -1,0 +1,106 @@
+{
+  "estimates_csv": {
+    "path": "/app/output/estimates.csv",
+    "columns": [
+      {"name": "session_id", "type": "string"},
+      {"name": "device_id", "type": "string"},
+      {"name": "sample_index", "type": "integer"},
+      {"name": "timestamp_ns", "type": "integer"},
+      {"name": "force_n", "type": "number", "minimum": 0.0, "maximum": 25.0},
+      {"name": "surface_temp_c", "type": "number", "minimum": 10.0, "maximum": 60.0},
+      {"name": "contact_state", "type": "string", "enum": ["contact", "no_contact"]},
+      {"name": "thermal_state", "type": "string", "enum": ["cold", "warm", "hot"]}
+    ],
+    "row_order": ["device_id", "session_id", "sample_index"]
+  },
+  "events_json": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "path": "/app/output/events.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["schema_version", "events"],
+    "properties": {
+      "schema_version": {"const": "1.0"},
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["session_id", "device_id", "event_type", "state", "start_sample", "end_sample",
+                       "start_timestamp_ns", "end_timestamp_ns"],
+          "properties": {
+            "session_id": {"type": "string"},
+            "device_id": {"type": "string"},
+            "event_type": {"enum": ["contact", "thermal"]},
+            "state": {"enum": ["contact", "cold", "hot"]},
+            "start_sample": {"type": "integer", "minimum": 0},
+            "end_sample": {"type": "integer", "minimum": 0},
+            "start_timestamp_ns": {"type": "integer"},
+            "end_timestamp_ns": {"type": "integer"}
+          }
+        }
+      }
+    }
+  },
+  "validation_json": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "path": "/app/output/validation.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["schema_version", "devices", "totals"],
+    "properties": {
+      "schema_version": {"const": "1.0"},
+      "devices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device_id", "calibration_samples", "evaluation_samples", "thermal_time_constant_s",
+                       "hysteresis_half_width_n", "coefficients", "calibration_residual_rms_mv"],
+          "properties": {
+            "device_id": {"type": "string"},
+            "calibration_samples": {"type": "integer", "minimum": 0},
+            "evaluation_samples": {"type": "integer", "minimum": 0},
+            "thermal_time_constant_s": {"type": "number", "exclusiveMinimum": 0},
+            "hysteresis_half_width_n": {"type": "number", "exclusiveMinimum": 0},
+            "coefficients": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["pz_a", "pz_b", "th", "cap"],
+              "patternProperties": {
+                "^(pz_a|pz_b|th|cap)$": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["offset", "force_gain", "temp_gain", "interaction_gain", "hysteresis_gain"],
+                  "properties": {
+                    "offset": {"type": "number"},
+                    "force_gain": {"type": "number"},
+                    "temp_gain": {"type": "number"},
+                    "interaction_gain": {"type": "number"},
+                    "hysteresis_gain": {"type": "number"}
+                  }
+                }
+              }
+            },
+            "calibration_residual_rms_mv": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["pz_a", "pz_b", "th", "cap"],
+              "patternProperties": {"^(pz_a|pz_b|th|cap)$": {"type": "number", "minimum": 0}}
+            }
+          }
+        }
+      },
+      "totals": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evaluation_samples", "contact_events", "thermal_events"],
+        "properties": {
+          "evaluation_samples": {"type": "integer", "minimum": 0},
+          "contact_events": {"type": "integer", "minimum": 0},
+          "thermal_events": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  }
+}

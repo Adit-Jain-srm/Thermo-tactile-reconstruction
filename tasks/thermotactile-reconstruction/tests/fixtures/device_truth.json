@@ -1,0 +1,287 @@
+{
+  "TTS-104": {
+    "thermal_time_constant_s": 3.007937,
+    "hysteresis_half_width_n": 2.693664,
+    "coefficients": {
+      "pz_a": {
+        "offset": 170.273058,
+        "force_gain": 11.607971,
+        "temp_gain": 0.952958,
+        "interaction_gain": 0.025197,
+        "hysteresis_gain": 12.59716
+      },
+      "pz_b": {
+        "offset": 121.439144,
+        "force_gain": 6.31378,
+        "temp_gain": -1.000014,
+        "interaction_gain": -0.026587,
+        "hysteresis_gain": 3.684244
+      },
+      "th": {
+        "offset": 414.330778,
+        "force_gain": 0.804232,
+        "temp_gain": 11.109517,
+        "interaction_gain": 0.010136,
+        "hysteresis_gain": 0.685147
+      },
+      "cap": {
+        "offset": 231.044063,
+        "force_gain": 4.329076,
+        "temp_gain": 2.139013,
+        "interaction_gain": 0.01428,
+        "hysteresis_gain": 6.12793
+      }
+    },
+    "field_sessions": [
+      {
+        "session_id": "run_0412",
+        "design": "hot_grasp",
+        "s0_c": 37.9677,
+        "h0_n": 1.8967,
+        "samples": 1258
+      },
+      {
+        "session_id": "run_9440",
+        "design": "cold_handling",
+        "s0_c": 24.7735,
+        "h0_n": 2.1464,
+        "samples": 1449
+      },
+      {
+        "session_id": "run_8287",
+        "design": "mixed",
+        "s0_c": 31.9554,
+        "h0_n": 1.7052,
+        "samples": 990
+      }
+    ]
+  },
+  "TTS-117": {
+    "thermal_time_constant_s": 6.8,
+    "hysteresis_half_width_n": 1.622292,
+    "coefficients": {
+      "pz_a": {
+        "offset": 171.071007,
+        "force_gain": 9.254931,
+        "temp_gain": 0.714295,
+        "interaction_gain": 0.026922,
+        "hysteresis_gain": 7.312181
+      },
+      "pz_b": {
+        "offset": 110.223731,
+        "force_gain": 6.668362,
+        "temp_gain": -1.343538,
+        "interaction_gain": -0.019513,
+        "hysteresis_gain": 4.216956
+      },
+      "th": {
+        "offset": 387.563907,
+        "force_gain": 0.759374,
+        "temp_gain": 8.945528,
+        "interaction_gain": 0.010658,
+        "hysteresis_gain": 0.475742
+      },
+      "cap": {
+        "offset": 235.446161,
+        "force_gain": 5.191429,
+        "temp_gain": 2.1178,
+        "interaction_gain": 0.014461,
+        "hysteresis_gain": 7.560318
+      }
+    },
+    "field_sessions": [
+      {
+        "session_id": "run_7958",
+        "design": "hot_grasp",
+        "s0_c": 25.3512,
+        "h0_n": 1.384,
+        "samples": 1187
+      },
+      {
+        "session_id": "run_3201",
+        "design": "cold_handling",
+        "s0_c": 26.1221,
+        "h0_n": 1.4885,
+        "samples": 1230
+      },
+      {
+        "session_id": "run_0587",
+        "design": "mixed",
+        "s0_c": 25.3257,
+        "h0_n": 1.2538,
+        "samples": 872
+      }
+    ]
+  },
+  "TTS-131": {
+    "thermal_time_constant_s": 3.786093,
+    "hysteresis_half_width_n": 3.2,
+    "coefficients": {
+      "pz_a": {
+        "offset": 153.906493,
+        "force_gain": 13.658978,
+        "temp_gain": 0.693725,
+        "interaction_gain": 0.028223,
+        "hysteresis_gain": 7.926532
+      },
+      "pz_b": {
+        "offset": 111.038743,
+        "force_gain": 8.4491,
+        "temp_gain": -1.491263,
+        "interaction_gain": -0.020489,
+        "hysteresis_gain": 3.874056
+      },
+      "th": {
+        "offset": 410.349224,
+        "force_gain": 0.674666,
+        "temp_gain": 11.074141,
+        "interaction_gain": 0.012635,
+        "hysteresis_gain": 0.444809
+      },
+      "cap": {
+        "offset": 229.510019,
+        "force_gain": 4.432104,
+        "temp_gain": 2.435831,
+        "interaction_gain": 0.017447,
+        "hysteresis_gain": 8.256055
+      }
+    },
+    "field_sessions": [
+      {
+        "session_id": "run_4111",
+        "design": "hot_grasp",
+        "s0_c": 26.6397,
+        "h0_n": 2.594,
+        "samples": 1210
+      },
+      {
+        "session_id": "run_0133",
+        "design": "cold_handling",
+        "s0_c": 31.8824,
+        "h0_n": 1.6562,
+        "samples": 1256
+      },
+      {
+        "session_id": "run_7888",
+        "design": "mixed",
+        "s0_c": 30.842,
+        "h0_n": 2.6674,
+        "samples": 834
+      }
+    ]
+  },
+  "TTS-142": {
+    "thermal_time_constant_s": 4.184798,
+    "hysteresis_half_width_n": 1.705679,
+    "coefficients": {
+      "pz_a": {
+        "offset": 127.897612,
+        "force_gain": 10.469999,
+        "temp_gain": 0.658358,
+        "interaction_gain": 0.048717,
+        "hysteresis_gain": 12.581514
+      },
+      "pz_b": {
+        "offset": 124.526049,
+        "force_gain": 7.173387,
+        "temp_gain": -1.14973,
+        "interaction_gain": -0.045444,
+        "hysteresis_gain": 5.319015
+      },
+      "th": {
+        "offset": 401.845094,
+        "force_gain": 0.641652,
+        "temp_gain": 8.734676,
+        "interaction_gain": 0.026473,
+        "hysteresis_gain": 0.468723
+      },
+      "cap": {
+        "offset": 271.636999,
+        "force_gain": 4.258452,
+        "temp_gain": 2.252849,
+        "interaction_gain": 0.029194,
+        "hysteresis_gain": 5.393834
+      }
+    },
+    "field_sessions": [
+      {
+        "session_id": "run_5259",
+        "design": "hot_grasp",
+        "s0_c": 18.8756,
+        "h0_n": 1.0225,
+        "samples": 1304
+      },
+      {
+        "session_id": "run_0412",
+        "design": "cold_handling",
+        "s0_c": 17.6275,
+        "h0_n": 1.6524,
+        "samples": 1280
+      },
+      {
+        "session_id": "run_9536",
+        "design": "mixed",
+        "s0_c": 20.2557,
+        "h0_n": 1.5671,
+        "samples": 986
+      }
+    ]
+  },
+  "TTS-158": {
+    "thermal_time_constant_s": 3.0,
+    "hysteresis_half_width_n": 1.6,
+    "coefficients": {
+      "pz_a": {
+        "offset": 132.766102,
+        "force_gain": 12.487437,
+        "temp_gain": 0.731752,
+        "interaction_gain": 0.038515,
+        "hysteresis_gain": 9.579039
+      },
+      "pz_b": {
+        "offset": 98.384279,
+        "force_gain": 6.537304,
+        "temp_gain": -1.065243,
+        "interaction_gain": -0.016758,
+        "hysteresis_gain": 5.297119
+      },
+      "th": {
+        "offset": 406.979549,
+        "force_gain": 0.766486,
+        "temp_gain": 11.482417,
+        "interaction_gain": 0.0125,
+        "hysteresis_gain": 0.671682
+      },
+      "cap": {
+        "offset": 244.91077,
+        "force_gain": 4.097774,
+        "temp_gain": 1.599801,
+        "interaction_gain": 0.013856,
+        "hysteresis_gain": 8.062324
+      }
+    },
+    "field_sessions": [
+      {
+        "session_id": "run_0587",
+        "design": "hot_grasp",
+        "s0_c": 39.1867,
+        "h0_n": 1.5216,
+        "samples": 1168
+      },
+      {
+        "session_id": "run_2487",
+        "design": "cold_handling",
+        "s0_c": 23.3003,
+        "h0_n": 1.4973,
+        "samples": 1300
+      },
+      {
+        "session_id": "run_7257",
+        "design": "mixed",
+        "s0_c": 17.2678,
+        "h0_n": 1.5661,
+        "samples": 889
+      }
+    ]
+  }
+}

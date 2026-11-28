@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "sensor_family": "TT-4 wearable thermo-tactile pad",
+  "channels": [
+    {
+      "name": "pz_a",
+      "csv_column": "raw_pz_a",
+      "element": "piezoresistive bridge A (normal load)",
+      "unit": "mV",
+      "noise_rms_mv": 0.15
+    },
+    {
+      "name": "pz_b",
+      "csv_column": "raw_pz_b",
+      "element": "piezoresistive bridge B (reference arm)",
+      "unit": "mV",
+      "noise_rms_mv": 0.15
+    },
+    {
+      "name": "th",
+      "csv_column": "raw_th",
+      "element": "embedded thermistor bridge",
+      "unit": "mV",
+      "noise_rms_mv": 0.25
+    },
+    {
+      "name": "cap",
+      "csv_column": "raw_cap",
+      "element": "capacitive electrode (C-to-V converted)",
+      "unit": "mV",
+      "noise_rms_mv": 0.12
+    }
+  ],
+  "timestamp": {
+    "csv_column": "timestamp_ns",
+    "unit": "ns",
+    "epoch": "unix",
+    "type": "int64"
+  },
+  "nominal_sampling_rate_hz": 20.0,
+  "reference_temperature_c": 25.0,
+  "operating_range": {
+    "force_n": [0.0, 25.0],
+    "surface_temp_c": [10.0, 60.0]
+  },
+  "parameter_bounds": {
+    "thermal_time_constant_s": [1.0, 12.0],
+    "hysteresis_half_width_n": [0.2, 4.0]
+  },
+  "typical_coefficients": {
+    "note": "Datasheet typical values only. Every device deviates from them (gains by up to +/-40 %, interaction gains by up to a factor of 2.5, offsets by up to +/-30 mV) and must be calibrated individually.",
+    "pz_a": {"offset": 152.0, "force_gain": 11.5, "temp_gain": 0.85, "interaction_gain": 0.032, "hysteresis_gain": 9.8},
+    "pz_b": {"offset": 118.0, "force_gain": 7.8, "temp_gain": -1.25, "interaction_gain": -0.021, "hysteresis_gain": 4.1},
+    "th": {"offset": 405.0, "force_gain": 0.65, "temp_gain": 9.2, "interaction_gain": 0.012, "hysteresis_gain": 0.55},
+    "cap": {"offset": 247.0, "force_gain": 4.9, "temp_gain": 2.1, "interaction_gain": 0.016, "hysteresis_gain": 6.6}
+  }
+}

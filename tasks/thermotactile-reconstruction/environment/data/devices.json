@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "nominal_sampling_rate_hz": 20.0,
+  "channels": [
+    "pz_a",
+    "pz_b",
+    "th",
+    "cap"
+  ],
+  "devices": [
+    {
+      "device_id": "TTS-104",
+      "hardware_revision": "B2",
+      "calibration_sessions": [
+        "cal_7215",
+        "cal_7987",
+        "cal_8353",
+        "cal_9491"
+      ],
+      "evaluation_sessions": [
+        "run_0412",
+        "run_8287",
+        "run_9440"
+      ]
+    },
+    {
+      "device_id": "TTS-117",
+      "hardware_revision": "B2",
+      "calibration_sessions": [
+        "cal_3840",
+        "cal_4566",
+        "cal_6401",
+        "cal_8149"
+      ],
+      "evaluation_sessions": [
+        "run_0587",
+        "run_3201",
+        "run_7958"
+      ]
+    },
+    {
+      "device_id": "TTS-131",
+      "hardware_revision": "B3",
+      "calibration_sessions": [
+        "cal_3339",
+        "cal_5518",
+        "cal_5985",
+        "cal_7705"
+      ],
+      "evaluation_sessions": [
+        "run_0133",
+        "run_4111",
+        "run_7888"
+      ]
+    },
+    {
+      "device_id": "TTS-142",
+      "hardware_revision": "B3",
+      "calibration_sessions": [
+        "cal_2384",
+        "cal_5404",
+        "cal_6004",
+        "cal_6350"
+      ],
+      "evaluation_sessions": [
+        "run_0412",
+        "run_5259",
+        "run_9536"
+      ]
+    },
+    {
+      "device_id": "TTS-158",
+      "hardware_revision": "C1",
+      "calibration_sessions": [
+        "cal_2533",
+        "cal_6326",
+        "cal_6932",
+        "cal_7887"
+      ],
+      "evaluation_sessions": [
+        "run_0587",
+        "run_2487",
+        "run_7257"
+      ]
+    }
+  ]
+}
