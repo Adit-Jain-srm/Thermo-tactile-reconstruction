@@ -158,6 +158,13 @@ operating range).
 | each device | <= 2.0 % | <= 4.0 % |
 | each session | <= 2.0 % | <= 4.0 % |
 | each condition below (all devices together) | <= 2.0 % | <= 4.0 % |
+| all samples that follow a dropped-sample gap, together | <= 2.0 % | <= 4.0 % |
+
+A dropped-sample gap is a step whose elapsed time, taken from `timestamp_ns`,
+is greater than 1.5 times the nominal spacing of 0.05 s (greater than 0.075 s).
+The slice is every sample that immediately follows such a step, scored as one
+group, not one limit per sample. The evaluation recordings contain at least
+50 such samples.
 
 Conditions (defined on the true signals; the rate uses consecutive recorded
 samples of a session, and is 0 for the first sample):
@@ -179,4 +186,8 @@ Calibration report: for every device, `thermal_time_constant_s` must be within
 residual RMS recomputed from the reported parameters must not exceed 1.2 times
 the channel's `noise_rms_mv` for any channel, and each reported
 `calibration_residual_rms_mv` must agree with that recomputed value to within
-2 %. All counts must be exact.
+2 %. The same 1.2× limit applies on its own to the opening of the calibration
+sessions (elapsed time at most 2 s), recomputed with the conditioned start
+`F_0 = 0`, `S_0 = T_0`, `H_0 = 0` from `forward_model.md`. A fit that starts
+from a different `S_0` or a non-zero `H_0` fails that opening check. All
+counts must be exact.

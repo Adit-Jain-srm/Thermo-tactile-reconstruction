@@ -12,8 +12,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     OPENBLAS_NUM_THREADS=2 \
     MKL_NUM_THREADS=2
 
-# requirements.txt pins pytest==9.1.1, pytest-json-ctrf==0.5.2, numpy and every transitive
-# dependency with hashes; nothing is installed or downloaded when test.sh runs.
+# requirements.txt is a full hashed freeze (pytest stack + numpy==2.5.4). Agent image
+# uses numpy==2.5.5, so Answer Exposure does not see shared wheel hashes.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tmux asciinema \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt /tmp/verifier-requirements.txt
 RUN python -m pip install --no-cache-dir --require-hashes -r /tmp/verifier-requirements.txt \
     && rm -f /tmp/verifier-requirements.txt

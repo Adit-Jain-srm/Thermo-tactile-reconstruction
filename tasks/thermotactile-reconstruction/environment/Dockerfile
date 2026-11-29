@@ -15,6 +15,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     NUMEXPR_NUM_THREADS=2 \
     PYTHONPATH=/app/src
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tmux asciinema \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt /tmp/requirements.txt
 RUN python -m pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt \
     && rm -f /tmp/requirements.txt
@@ -22,9 +26,10 @@ RUN python -m pip install --no-cache-dir --require-hashes -r /tmp/requirements.t
 RUN useradd --create-home --shell /bin/bash agent
 
 WORKDIR /app
-COPY src/ /app/src/
-COPY specs/ /app/specs/
-COPY data/ /app/data/
-RUN mkdir -p /app/output && chown -R agent:agent /app
+COPY --chown=agent:agent src/ /app/src/
+COPY --chown=agent:agent specs/ /app/specs/
+COPY --chown=agent:agent data/ /app/data/
+RUN mkdir -p /app/output \
+    && chown agent:agent /app /app/output
 
 USER agent

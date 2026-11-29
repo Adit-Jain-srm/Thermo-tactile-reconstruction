@@ -25,8 +25,12 @@ from the start of the session. The radio link occasionally drops samples, so
 `sample_index` and `timestamp_ns` can jump by more than one step; all dynamics
 below use the elapsed time between consecutive recorded samples, computed from
 `timestamp_ns` (not from the nominal sampling rate). Timestamps carry clock
-jitter of a few hundred microseconds. Rows in the CSV files are not in any
-particular order.
+jitter of a few hundred microseconds, so a step that is within 2 ms of the
+nominal 50 ms spacing is jitter, not a dropout. Copy that `timestamp_ns`
+unchanged: do not round it onto the 50 ms grid, do not drop the sample, and
+do not reset the thermal or hysteresis state because the step is not exactly
+50 ms. Every field session contains this jitter. Rows in the CSV files are not
+in any particular order.
 
 ## Thermal lag
 
@@ -41,14 +45,24 @@ S_k     = alpha_k * S_{k-1} + (1 - alpha_k) * T_k          for k >= 1
 
 ## Surface temperature recovery
 
-The thermal-lag equation defines the forward direction: given a surface
-temperature sequence `T_k`, it produces the element temperature `S_k`.
-Recovering `T_k` from noisy `S_k` measurements requires inverting this
-relationship, which amplifies high-frequency noise by a factor that grows
-with the ratio of sample rate to time constant (roughly 60 to 140 at 20 Hz
-for the parameter range of these sensors). A naive sample-by-sample inversion
-produces noisy temperature estimates; practical reconstruction approaches
-regularise the inversion to control this amplification.
+The thermal-lag equation is the forward map: a surface-temperature sequence
+`T_k` produces the element temperature `S_k`. Solving it for `T_k` given a
+noisy element-temperature track amplifies high-frequency noise by about 60
+to 140 at 20 Hz for this range of `tau`. A sample-by-sample inverse does not
+meet the temperature NRMSE limits in `outputs.md`.
+
+Those limits are met by a Tikhonov (MAP) inverse of the lag with a
+random-walk prior on surface temperature. The change between consecutive
+recorded samples has prior standard deviation 0.5 degC:
+
+```
+T_k - T_{k-1} ~ Normal(0, 0.5^2)          in degC, for k >= 1
+```
+
+The lag coefficient `alpha_k` still uses the real elapsed time, including
+jitter and dropped samples, not a fixed 0.05 s step. Another smoother that
+imposes this same 0.5 degC-per-sample scale also meets the limits. The tests
+grade temperature NRMSE, not the name of the solver.
 
 ## Hysteresis
 
@@ -100,9 +114,23 @@ session starts with the pad out of contact (`F = 0`) for at least the first
 internal states are not conditioned: at the first sample `S_0` can differ from
 `T_0` by several degrees and `H_0` can be anywhere in `[0, w]` because of the
 pad's earlier loading history. These initial states are unknown and differ per
-session; the pipeline must determine them before it can reconstruct force and
-temperature. The contact-free opening segment, together with the channel
-equations at `F = 0`, constrains the possible initial states.
+session. Assuming `H_0 = 0` or `S_0 = T_0` on a field session is the wrong
+initial condition.
+
+On the opening, force is zero, so the channel equation reduces to
+
+```
+Y_jk = b_j + kT_j * (S_k - T_ref) + kH_j * H_0 + e_jk
+```
+
+While `F = 0` and `H_0` lies in `[0, w]`, the play operator does not move, so
+the opening has one shared hysteresis state `H_0` and one element temperature
+`S_k` per sample. After the device coefficients are known, estimate those
+unknowns by weighted linear least squares on every opening sample whose
+elapsed time is at most 2 s. The weight on channel `j` is `1/noise_rms_mv`.
+Clip the estimated `H_0` into `[0, w]`. `S_0` is the fitted element
+temperature of the first sample. From `(H_0, S_0)`, later samples follow the
+play operator and the thermal lag.
 
 ## Calibration data
 

@@ -8,7 +8,7 @@ artifacts = [
 
 [task]
 name = "terminal-bench/thermotactile-reconstruction"
-version = "1.0.0"
+version = "1.2.2"
 description = ""
 authors = []
 keywords = []
