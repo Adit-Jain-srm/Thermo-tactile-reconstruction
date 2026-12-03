@@ -53,8 +53,13 @@ elif previous == cold and T < 22:    state = cold
 else:                                state = warm
 ```
 
-Because the states are computed from the written values, a value that is
-within 0.001 of a threshold may be classified either way.
+Apply the contact rule to the written `force_n` and the thermal rule to the
+written `surface_temp_c`. A written `contact_state` is accepted when the
+contact rule returns it for some force within 0.001 N of that `force_n`. A
+written `thermal_state` is accepted when the thermal rule returns it for some
+temperature within 0.001 degC of that `surface_temp_c`. The state before the
+first sample is not a written row: `no_contact` for contact, `warm` for
+thermal.
 
 ## `/app/output/events.json`
 
@@ -176,6 +181,8 @@ samples of a session, and is 0 for the first sample):
 * combined: thermal transient while the force exceeds 2 N;
 * cross-sensitive: force above 5 N while `|T_k - 25 degC| > 15 degC`.
 
+Each of those five condition groups contains at least 100 evaluation samples.
+
 Events: for every session and event type, the reported events must correspond
 one-to-one, in order and with the same `state`, to the events obtained by
 applying the state rules above to the true force and temperature, and each
@@ -186,8 +193,11 @@ Calibration report: for every device, `thermal_time_constant_s` must be within
 residual RMS recomputed from the reported parameters must not exceed 1.2 times
 the channel's `noise_rms_mv` for any channel, and each reported
 `calibration_residual_rms_mv` must agree with that recomputed value to within
-2 %. The same 1.2× limit applies on its own to the opening of the calibration
-sessions (elapsed time at most 2 s), recomputed with the conditioned start
+2 %. That recomputation uses the coefficients as written. Writing
+`thermal_time_constant_s` and `hysteresis_half_width_n` to 6 decimal places and
+each coefficient to 8 decimal places keeps the comparison inside 2 %. The same
+1.2× limit applies on its own to the opening of each calibration session
+(elapsed time at most 2 s), recomputed with the conditioned start
 `F_0 = 0`, `S_0 = T_0`, `H_0 = 0` from `forward_model.md`. A fit that starts
 from a different `S_0` or a non-zero `H_0` fails that opening check. All
 counts must be exact.

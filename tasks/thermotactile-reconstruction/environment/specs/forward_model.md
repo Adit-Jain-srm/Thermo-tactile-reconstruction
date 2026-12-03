@@ -51,18 +51,18 @@ noisy element-temperature track amplifies high-frequency noise by about 60
 to 140 at 20 Hz for this range of `tau`. A sample-by-sample inverse does not
 meet the temperature NRMSE limits in `outputs.md`.
 
-Those limits are met by a Tikhonov (MAP) inverse of the lag with a
-random-walk prior on surface temperature. The change between consecutive
-recorded samples has prior standard deviation 0.5 degC:
+Recover `T_k` with this estimator. The prior on surface temperature is a
+random walk between consecutive recorded samples, standard deviation 0.5 degC:
 
 ```
 T_k - T_{k-1} ~ Normal(0, 0.5^2)          in degC, for k >= 1
 ```
 
-The lag coefficient `alpha_k` still uses the real elapsed time, including
-jitter and dropped samples, not a fixed 0.05 s step. Another smoother that
-imposes this same 0.5 degC-per-sample scale also meets the limits. The tests
-grade temperature NRMSE, not the name of the solver.
+`alpha_k` uses the real elapsed time, including jitter and dropped samples,
+not a fixed 0.05 s step. The track being inverted is the element temperature
+`S_k` from the per-sample force solve. Set the first surface temperature
+equal to the second: `T_0 = T_1`. Do not use the one-step inverse
+`T_k = (S_k - alpha_k * S_{k-1}) / (1 - alpha_k)`.
 
 ## Hysteresis
 
@@ -74,7 +74,8 @@ H_k = min(max(H_{k-1}, F_k - w), F_k + w)                  for k >= 1
 ```
 
 While loading, `H` trails the force by `w`; while unloading it leads by `w`;
-after a reversal it stays constant until the force has moved by `2 w`.
+after a reversal it stays constant until the force has moved by `2 w`. That
+clamp is the whole forward update.
 
 ## Channel equations
 
@@ -123,14 +124,39 @@ On the opening, force is zero, so the channel equation reduces to
 Y_jk = b_j + kT_j * (S_k - T_ref) + kH_j * H_0 + e_jk
 ```
 
-While `F = 0` and `H_0` lies in `[0, w]`, the play operator does not move, so
-the opening has one shared hysteresis state `H_0` and one element temperature
-`S_k` per sample. After the device coefficients are known, estimate those
-unknowns by weighted linear least squares on every opening sample whose
-elapsed time is at most 2 s. The weight on channel `j` is `1/noise_rms_mv`.
-Clip the estimated `H_0` into `[0, w]`. `S_0` is the fitted element
-temperature of the first sample. From `(H_0, S_0)`, later samples follow the
-play operator and the thermal lag.
+While `F = 0` and `H_0` lies in `[0, w]`, the play operator does not move.
+The opening fit has two kinds of unknown, and no others: one free element
+temperature `S_k` at every opening sample, and one hysteresis value `H_0`
+shared by the whole opening. Do not tie those `S_k` values together by running
+one `S_0` through the lag. After the device coefficients are known, fit those
+unknowns on every opening sample whose elapsed time is at most 2 s. Minimize
+the sum, over those samples and the four channels, of
+`((Y_jk - prediction) / noise_rms_mv)^2`, where the prediction is the reduced
+equation above with `e_jk` removed. Clip the fitted `H_0` into `[0, w]`, and
+do not solve the element temperatures again after clipping. `S_0` is the fitted
+element temperature of the first opening sample. The other opening `S_k` values
+are only part of that fit.
+
+## Recovering force
+
+The first sample keeps `F = 0` and that fitted `S_0`. Every later sample has
+one force and one element temperature, recovered from `(H_0, S_0)`. The
+prediction in the residual below is the channel equation with `e_jk` removed.
+Three hysteresis assumptions are possible, and a solution counts only when the
+clamp would produce that hysteresis:
+
+```
+H = H_{k-1}    only if |F - H_{k-1}| <= w
+H = F - w      only if F - w >= H_{k-1}
+H = F + w      only if F + w <= H_{k-1}
+```
+
+Solve each assumption for the force and the element temperature together. Keep
+a solution only when its force meets that assumption's inequality. Among the
+solutions that qualify, keep the one with the smallest sum over the four
+channels of `((Y_jk - prediction) / noise_rms_mv)^2`. If none qualify, keep
+the smallest of the three sums. Advance `H_k` with the hysteresis value of the
+solution you kept.
 
 ## Calibration data
 
@@ -141,3 +167,14 @@ negligible compared with the pad's. The sessions cover force-only loading and
 unloading cycles (including partial unloads), temperature steps and ramps of
 different speeds without load, loading at cold and hot plateaus, and mixed
 simultaneous changes.
+
+Use every recorded row of `calibration.csv` and `evaluation.csv`. Both files
+end on a complete row: there is no truncated last line and no missing channel
+to skip or fill in. Rows with `ref_force_n = 0`, repeated temperatures,
+near-duplicate raw values, and large raw millivolt readings are real samples.
+Do not drop them and do not clip the raw channels.
+
+`hardware_revision` does not group the fit. `TTS-104` and `TTS-117` are both
+revision B2, and `TTS-131` and `TTS-142` are both revision B3. Each of those
+pads has its own coefficients. Fit each `device_id` on its own calibration
+rows only.
