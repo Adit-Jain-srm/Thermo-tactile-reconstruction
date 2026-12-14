@@ -1,6 +1,8 @@
 # thermotactile-reconstruction: development report
 
-Status: **incomplete development package**. Everything except the three owner-authored files
+Historical development snapshot (November 2026). For the December submission findings and current checks, see [the Bootcamp review notes](../bootcamp-fixes/README.md).
+
+Status at the time of this snapshot: **incomplete development package**. Everything except the three owner-authored files
 is implemented and validated locally. `instruction.md`, `README.md` and `solution/solve.sh`
 are clearly marked placeholders and must be written by the task owner (section I).
 

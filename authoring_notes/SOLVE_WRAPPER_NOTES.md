@@ -1,8 +1,7 @@
 # Oracle wrapper notes (`solution/solve.sh`)
 
-The current `solution/solve.sh` is a development placeholder. Replace it with your own
-hand-written wrapper (AI Detection scores `solve.sh`). The real computation lives in
-`solution/solve_impl.py`; the wrapper only launches it.
+The current `solution/solve.sh` launches `solution/solve_impl.py`. The contributor
+owns the solution and the platform scores the wrapper in its AI Detection stage.
 
 ## What the wrapper must do
 
@@ -27,8 +26,8 @@ Keep it to the shebang, the canary comment, `set -euo pipefail` and the single `
 (optionally one comment of your own). Any long logic belongs in `solve_impl.py`
 (the guideline: "keep long code (about 20+ lines) in its own file").
 
-## After you replace it
+## After a wrapper change
 
 1. `python authoring_notes/tools/normalize_eol.py` (LF line endings; a CRLF `solve.sh` fails in Linux).
 2. Re-run the full local validation: `powershell -File authoring_notes\tools\validate_all.ps1`
-   (static checks, Oracle x3 amd64, Nop, Oracle x3 arm64). All Oracle trials must be reward 1 with 45/45 tests.
+   (static checks, three Oracle trials and one Nop on each architecture). The Oracle must pass all 50 tests on each run and the Nop must score zero.

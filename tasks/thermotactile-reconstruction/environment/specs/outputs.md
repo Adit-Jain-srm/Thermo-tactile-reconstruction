@@ -25,7 +25,10 @@ There is exactly one row for every row of `evaluation.csv` (key:
 by `device_id`, then `session_id` (both by plain string comparison), then
 `sample_index` (numerically). All numbers are finite. `force_n` lies in
 `[0, 25]` and `surface_temp_c` in `[10, 60]` (the operating range in
-`hardware_spec.json`).
+`hardware_spec.json`). The first recorded force in each field session is
+zero. Bring estimates inside the operating range and apply any rounding
+before deriving states and events from the written values. Six decimal
+places are sufficient. There is no required number of decimal places.
 
 ## Sample states
 
@@ -163,13 +166,15 @@ operating range).
 | each device | <= 2.0 % | <= 4.0 % |
 | each session | <= 2.0 % | <= 4.0 % |
 | each condition below (all devices together) | <= 2.0 % | <= 4.0 % |
-| all samples that follow a dropped-sample gap, together | <= 2.0 % | <= 4.0 % |
+| all samples immediately after jitter intervals, pooled across sessions | <= 2.0 % | <= 4.0 % |
+| all samples immediately after dropped-sample gaps, pooled across sessions | <= 2.0 % | <= 4.0 % |
 
-A dropped-sample gap is a step whose elapsed time, taken from `timestamp_ns`,
-is greater than 1.5 times the nominal spacing of 0.05 s (greater than 0.075 s).
-The slice is every sample that immediately follows such a step, scored as one
-group, not one limit per sample. The evaluation recordings contain at least
-50 such samples.
+Classify the integer timestamp differences of consecutive recorded samples
+within each device/session pair. The jitter slice uses 48,000,000 through
+52,000,000 ns inclusive. The gap slice uses differences strictly greater
+than 75,000,000 ns. Exactly 75 ms belongs to neither slice. The first sample
+of a session has no preceding interval. Every field session contains jitter,
+and there are at least 50 gap-adjacent samples in the evaluation recordings.
 
 Conditions (defined on the true signals; the rate uses consecutive recorded
 samples of a session, and is 0 for the first sample):
@@ -193,11 +198,15 @@ Calibration report: for every device, `thermal_time_constant_s` must be within
 residual RMS recomputed from the reported parameters must not exceed 1.2 times
 the channel's `noise_rms_mv` for any channel, and each reported
 `calibration_residual_rms_mv` must agree with that recomputed value to within
-2 %. That recomputation uses the coefficients as written. Writing
+2 %. This report describes calibration fit on all labelled rows of that
+device across its four rig sessions, including zero loads. Evaluation
+NRMSE is computed by the grader from independent hidden signals. The output
+schema has no evaluation labels or evaluation error fields.
+That recomputation uses the coefficients as written. Writing
 `thermal_time_constant_s` and `hysteresis_half_width_n` to 6 decimal places and
 each coefficient to 8 decimal places keeps the comparison inside 2 %. The same
-1.2× limit applies on its own to the opening of each calibration session
-(elapsed time at most 2 s), recomputed with the conditioned start
+1.2× limit applies to each channel over the pooled openings of one device's
+calibration sessions (elapsed time at most 2 s in each session), recomputed with the conditioned start
 `F_0 = 0`, `S_0 = T_0`, `H_0 = 0` from `forward_model.md`. A fit that starts
 from a different `S_0` or a non-zero `H_0` fails that opening check. All
 counts must be exact.

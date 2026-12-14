@@ -15,6 +15,7 @@ import zipfile
 from pathlib import Path
 
 from generate_dataset import TASK
+from check_recordings import check_recordings
 
 ROOT = TASK.parents[1]
 DIST = ROOT / "authoring_notes" / "dist"
@@ -78,6 +79,7 @@ def main() -> int:
     args = ap.parse_args()
 
     files, problems = collect()
+    check_recordings(TASK)
     pending = placeholders()
     if problems:
         print("PACKAGING BLOCKED:\n  " + "\n  ".join(problems))
@@ -93,6 +95,7 @@ def main() -> int:
         for p in files:
             arc = f"{FOLDER}/{p.relative_to(TASK).as_posix()}"
             info = zipfile.ZipInfo.from_file(p, arc)
+            info.create_system = 3  # Store Unix permission bits even when packaging on Windows.
             mode = 0o755 if p.suffix == ".sh" else 0o644
             info.external_attr = (0o100000 | mode) << 16
             info.compress_type = zipfile.ZIP_DEFLATED

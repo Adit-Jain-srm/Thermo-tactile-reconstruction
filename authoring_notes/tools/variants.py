@@ -47,9 +47,25 @@ def ma(S, var, t_s, tau, smooth, win=11):
 
 
 def savgol(S, var, t_s, tau, smooth, win=21):
+    """Uniform sample-index spacing, intentionally wrong across a dropout."""
     Ss = savgol_filter(S, win, 2)
     dS = savgol_filter(S, win, 2, deriv=1) / np.median(np.diff(t_s))
     return Ss + tau * dS
+
+
+def savgol_timed(S, var, t_s, tau, smooth, win=21):
+    """Local quadratic derivative estimate on recorded times, including gaps."""
+    width = min(win, len(S))
+    surface = np.empty_like(S)
+    for k in range(len(S)):
+        left = min(max(0, k - width // 2), len(S) - width)
+        window = slice(left, left + width)
+        dt = t_s[window] - t_s[k]
+        design = np.column_stack((np.ones_like(dt), dt, dt**2))
+        level, slope, _ = np.linalg.lstsq(design, S[window], rcond=None)[0]
+        surface[k] = level + tau * slope
+    surface[0] = surface[1]
+    return surface
 
 
 def kalman_rts(S, var, t_s, tau, smooth, q=0.6):
@@ -208,6 +224,7 @@ VARIANTS = {
     "tik_2.0": lambda: setattr(base, "TEMP_SMOOTHNESS_C", 2.0),
     "kalman_rts": lambda: setattr(base, "deconvolve_temperature", kalman_rts),
     "savgol21": lambda: setattr(base, "deconvolve_temperature", savgol),
+    "savgol_timed": lambda: setattr(base, "deconvolve_temperature", savgol_timed),
     "ma11": lambda: setattr(base, "deconvolve_temperature", ma),
     "naive": lambda: setattr(base, "deconvolve_temperature", naive),
     "lag_ignored": lambda: setattr(base, "deconvolve_temperature", lag_ignored),

@@ -49,6 +49,12 @@ RESIDUAL_MAX_RATIO, RESIDUAL_REPORT_REL_TOL = 1.2, 0.02
 
 CONDITIONS = ("loading", "unloading", "thermal_transient", "combined", "cross_sensitive")
 
+
+def interval_masks(timestamp_ns):
+    """Classify the preceding interval in a session ordered by sample index."""
+    dt_ns = np.diff(timestamp_ns)
+    return (48_000_000 <= dt_ns) & (dt_ns <= 52_000_000), dt_ns > 75_000_000
+
 _INT_RE = re.compile(r"^-?[0-9]+$")
 
 

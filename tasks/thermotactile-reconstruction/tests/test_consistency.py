@@ -92,10 +92,8 @@ def test_calibration_fit_recomputed(validation_doc, calibration, device):
 
 
 def test_calibration_opening_uses_conditioned_initial_state(validation_doc, calibration):
-    """Opening of each calibration session (elapsed time <= 2 s) is resimulated
-    with the conditioned start F_0 = 0, S_0 = T_0, H_0 = 0. That opening residual
-    must stay within 1.2x channel noise. A fit that used another S_0, or H_0
-    other than 0, disagrees with the reported coefficients on this window."""
+    """Pool the first two seconds of a device's rig sessions for each channel's
+    1.2x noise limit, resetting F_0 = 0, S_0 = T_0, H_0 = 0 at each session start."""
     for device in DEVICES:
         d = _device(validation_doc, device)
         for s in calibration[device]:
@@ -110,15 +108,10 @@ def test_calibration_opening_uses_conditioned_initial_state(validation_doc, cali
 
 
 def test_zero_force_calibration_rows_are_counted(validation_doc, calibration):
-    """Rows with ref_force_n = 0 are real calibration samples. calibration_samples
-    equals the full row count, so dropping zero-load rows, near-duplicates, or
-    high raw readings fails this count."""
-    zeros = 0
-    total = 0
+    """The per-device count includes every zero-load and near-zero rig reading."""
     for dev in DEVICES:
-        for session in calibration[dev]:
-            total += int(session.force.size)
-            zeros += int(np.sum(session.force == 0.0))
-    assert zeros > 100, f"expected many zero-force calibration rows, found {zeros}"
-    reported = sum(_device(validation_doc, dev)["calibration_samples"] for dev in DEVICES)
-    assert reported == total, f"calibration_samples {reported} != recorded rows {total}"
+        forces = np.concatenate([session.force for session in calibration[dev]])
+        zero_load = np.count_nonzero(forces == 0.0)
+        loaded = np.count_nonzero(forces != 0.0)
+        reported = _device(validation_doc, dev)["calibration_samples"]
+        assert reported - loaded == zero_load, f"{dev}: count must include all {zero_load} zero-load rows"

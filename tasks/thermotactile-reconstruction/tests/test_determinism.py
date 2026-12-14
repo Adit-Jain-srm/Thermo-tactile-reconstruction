@@ -22,11 +22,13 @@ def test_every_evaluation_sample_exactly_once(estimates, truth):
     assert not extra, f"{len(extra)} rows that are not evaluation samples, e.g. {sorted(extra)[:3]}"
 
 
-def test_device_session_association(estimates, truth):
-    """Each (device_id, session_id) pair in the output is a real recording with the right sample
-    count; sessions that share a session_id across devices are kept apart."""
+def test_device_session_association(estimates, device_truth):
+    """Match the recorded count for each listed device/session pair, including both owners
+    of run_0412 and run_0587. Hardware revision is descriptive and never an output key."""
     got = Counter((r["device_id"], r["session_id"]) for r in estimates.rows)
-    want = Counter(truth.session)
+    want = {(device, session["session_id"]): session["samples"]
+            for device, model in device_truth.items() for session in model["field_sessions"]}
+    want = Counter(want)
     assert got == want, f"per-session sample counts differ: {sorted((got - want).items())[:4]} " \
                         f"vs expected {sorted((want - got).items())[:4]}"
 

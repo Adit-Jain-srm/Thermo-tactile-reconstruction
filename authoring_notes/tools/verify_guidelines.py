@@ -1,10 +1,13 @@
-"""Verify every Terminal-Bench 5.0 guideline rule against the task files."""
+"""Check local task structure and fixture integrity. Hosted judgments run separately."""
 
-import sys
 import re
+import sys
+import tomllib
 from pathlib import Path
 
-T = Path("tasks/thermotactile-reconstruction")
+from check_recordings import check_recordings
+
+T = Path(__file__).resolve().parents[2] / "tasks/thermotactile-reconstruction"
 errors = []
 
 
@@ -12,8 +15,6 @@ def chk(cond, msg):
     if not cond:
         errors.append(msg)
 
-
-import tomllib
 
 with open(T / "task.toml", "rb") as f:
     toml = tomllib.load(f)
@@ -90,13 +91,13 @@ for df_path in [T / "environment/Dockerfile", T / "tests/Dockerfile"]:
     chk("@sha256:" in df, f"{name} not digest-pinned")
     chk("FROM --platform" not in df, f"{name} has FROM --platform")
     chk("-march=native" not in df and "-mtune=native" not in df, f"{name} has native flags")
-    chk("nproc" not in df.split("#")[0] if "#" in df else "nproc" not in df, f"{name} has bare nproc")
+    instructions = "\n".join(line for line in df.splitlines() if not line.lstrip().startswith("#"))
+    chk(not re.search(r"\$\(\s*nproc\s*\)", instructions), f"{name} has bare nproc")
 
 env_df = (T / "environment/Dockerfile").read_text("utf-8")
 for forbidden in ("solution/", "tests/", "solve.sh", "test_"):
     chk(forbidden not in env_df, f"env Dockerfile references {forbidden}")
 chk("pytest" not in env_df, "env Dockerfile installs pytest")
-chk("apt-get update" not in env_df or True, "env Dockerfile: apt without update (N/A, no apt)")
 
 test_df = (T / "tests/Dockerfile").read_text("utf-8")
 chk("COPY . /tests/" in test_df, "tests Dockerfile missing COPY to /tests")
@@ -177,10 +178,11 @@ count = sum(1 for p in T.rglob("*") if p.is_file())
 chk(count <= 80, f"file count {count} > 80")
 
 print(f"Checked {count} files")
+check_recordings(T)
 if errors:
     for e in errors:
         print(f"FAIL: {e}")
     print(f"\n{len(errors)} FAILURES")
     sys.exit(1)
 else:
-    print("ALL GUIDELINE CHECKS PASSED (0 failures)")
+    print("Local structural and recording checks passed")

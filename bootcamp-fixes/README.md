@@ -1,5 +1,9 @@
 # Bootcamp fixes
 
+The [14 December task audit](AUDIT-2026-12-14.md) maps the two coverage screenshots and earlier submission logs to current test results, remaining grading defects and the Bootcamp exit checklist.
+
+The expanded local probes flag three incorrect outputs that still earn full credit. All violate the opening-temperature rule. The local log inspector also checks individual test cases against the current pytest collection, including parameter IDs.
+
 One folder per platform check. Each folder has a `README.md` that answers the same questions: what the check is, why it fails, how to fix it, how it passes, what to re-check afterwards, and when the failure is not the author's fault.
 
 These notes cover every check that does **not** need an agent trial to judge your task: all of Milestone 1 (stages 1 to 16) and the Milestone 3 changes banner and evidence file. The 4 GPT 6 Luna agent trials, Failure Analysis and the Review Report (stages 17 to 19) are not covered here.
@@ -27,6 +31,42 @@ These notes cover every check that does **not** need an agent trial to judge you
 Folder numbers 01 to 06 are kept from the earlier version of these notes. Folders 07 to 17 are new. The "Stage" column is the platform stage number from Appendix A.2 of the Bootcamp Guidelines, so folder order and stage order differ for AI Detection, Sufficiency and TB Static Checks.
 
 ## Order of work
+
+### Thermotactile submission of 4 December 2026
+
+The report records passing Build, Oracle, Nop, Fresh Build, Image Contents, Leakage Scan, Answer Exposure and both static stages. One of the 28 upstream checks, `check-image-digests`, was skipped because the host lacked `dockerfile-pin`. The other 27 passed. The missing artifacts in the Nop log are expected. Sufficiency failed in all three judge runs. Edge-Case Coverage and AI Detection also failed. Agent trials, the rubric, the valid-variant and weak-answer probes, the cheat trial and final review were unrun on that submission.
+
+| Report finding | How to check this task |
+|---|---|
+| Truncated CSV preview | Run `authoring_notes/tools/verify_guidelines.py` with the project Python. It reads every field, compares session membership to the device manifest, and matches evaluation keys and integer timestamps to the independent fixtures. A malformed packaged row is an authoring error. Silently dropping a real sample changes the task. |
+| Shuffled rows, repeated session IDs, revisions and missing evaluation labels | Grade the output keys, per-recording counts and exact header. Recompute all four residuals on the labelled rig sessions of each device. The weak-answer probes exercise swapped device ownership, pooled B2 models, dropped zero loads and invented reference fields. These checks measure the delivered results. They cannot inspect how a solver fitted a model. |
+| Jitter, gaps and openings | Use integer timestamp differences within a recording. The published output contract defines both pooled accuracy slices and the calibration opening residual. The field opening fit and the calibration residual use different windows and initial states. |
+| Instruction length, sequencing and authorship | The report counted 254 words, flagged two sequencing words and measured 100% for the instruction and 0% for the wrapper. The contributor should describe the repair and deliverables in their own words and point to the visible model and output specs. Check the measured scores separately from authorship and from any reviewer decision. |
+
+Run `authoring_notes/tools/validate_all.ps1` from PowerShell for current static, Oracle and Nop evidence on both architectures. Set `TERMINAL_BENCH_ROOT` to a local clone containing commit `2e29ca9` if it is not adjacent to this project. The runner writes a fresh directory under `authoring_notes/harbor_jobs/`. Upload-specific judgments require a new hosted run.
+
+To reproduce the artifact probes on a fresh checkout, run `variants.py`, `defects.py` and `probe_verifier.py` in that order from `authoring_notes/tools/` using the project Python with `-B`. The uniform-spacing Savitzky–Golay comparison scored 4.3035% temperature NRMSE immediately after gaps, above the published 4% limit. Fitting the same local quadratic against recorded timestamps scored 1.2209% on that slice and passed all 50 tests.
+
+The release still needs contributor-written text. In the instruction, identify the pipeline repair, the three output paths and the two Markdown specs that define the contract. For the reviewer README, distinguish the four-defect repair baseline from the full Oracle, update the comparison evidence and the change log, and report the authorship finding accurately. Review the provenance of the instruction, solution and required README sections before submission.
+
+### Verified local results
+
+Local verification on 12 December 2026 matched the working task's Harbor checksum
+(`2d95098b75b0f7c76b77bf1ae15abe085fa230a3dcf9e7f40256b2a4fca07924`) to all
+eight recorded trials. Each architecture had three Oracle rewards of 1 and a Nop
+reward of 0. Regrading the six saved Oracle outputs gave 50/50 on every set.
+Against the current repository baseline, 27 of 28 pinned static checks pass.
+`check-task-changelog` requires a new contributor-written entry for this revision.
+The earlier 28-success count came from a run without the comparison README.
+The local runner now compares working-tree changes with HEAD by default. Set
+`TB_BASE_REF` to the previous submission's commit when reviewing committed changes.
+A separate amd64 build of both
+images with `--pull --no-cache` ran the wrapper as the image's `agent` user and
+scored 50/50 in the isolated verifier. These are local results. The hosted
+Sufficiency, Edge-Case Coverage and AI Detection judgments above refer to the
+4 December submission.
+
+### Gate order
 
 Fix the gates first: Build, then Oracle, then Nop, then Sufficiency. A later gate cannot run until the earlier one passes. Then fix the hygiene checks (07, 08, 09, 05, 10, 11, 04), then the grader-quality checks (12 to 16). After each fix, re-check the earlier gates: a change that fixes Nop can break Oracle, and a Dockerfile change can break Build.
 

@@ -2,7 +2,7 @@
 
 Writes
   <task>/environment/data/{calibration.csv, evaluation.csv, devices.json}   (agent inputs)
-  <task>/tests/fixtures/{ground_truth.csv, device_truth.json, calibration.csv}  (verifier only)
+  <task>/tests/fixtures/{ground_truth.csv, eval_timestamps.npy, device_truth.json, calibration.csv}
 
 The private seed below never leaves authoring_notes/. Re-running this script
 reproduces byte-identical files.
@@ -210,9 +210,11 @@ def main():
     write_csv(data / "calibration.csv", key_cols + raw_cols + ["ref_force_n", "ref_surface_temp_c"], cal_rows, perm_c)
     write_csv(data / "evaluation.csv", key_cols + raw_cols, eval_rows, perm_e)
     truth_rows.sort(key=lambda r: (r[0], r[1], r[2]))
+    np.save(fix / "eval_timestamps.npy", np.array([r[3] for r in truth_rows], dtype=np.int64))
     write_csv(fix / "ground_truth.csv",
-              key_cols + ["force_n", "surface_temp_c", "sensor_temp_c", "loading", "unloading",
-                          "thermal_transient", "combined", "cross_sensitive"], truth_rows)
+              key_cols[:3] + ["force_n", "surface_temp_c", "sensor_temp_c", "loading", "unloading",
+                              "thermal_transient", "combined", "cross_sensitive"],
+              [r[:3] + r[4:] for r in truth_rows])
     (fix / "calibration.csv").write_bytes((data / "calibration.csv").read_bytes())
 
     devices_json = dict(schema_version="1.0", nominal_sampling_rate_hz=20.0,
@@ -221,7 +223,7 @@ def main():
     (fix / "device_truth.json").write_text(json.dumps(device_truth, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     for f in [data / "calibration.csv", data / "evaluation.csv", data / "devices.json",
-              fix / "ground_truth.csv", fix / "device_truth.json"]:
+              fix / "ground_truth.csv", fix / "device_truth.json", fix / "eval_timestamps.npy"]:
         print(f"{f.relative_to(TASK)}  {f.stat().st_size:>9d} B  sha256={hashlib.sha256(f.read_bytes()).hexdigest()[:16]}")
     print(f"calibration rows {len(cal_rows)}, evaluation rows {len(eval_rows)}")
     for dev_id, t in device_truth.items():

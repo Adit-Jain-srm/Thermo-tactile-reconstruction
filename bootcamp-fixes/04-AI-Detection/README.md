@@ -37,8 +37,7 @@ The README is also meant to be written completely by a human. GPTZero does not s
 
 ## How it passes
 
-- The flagged files score below the 70% threshold, or
-- A reviewer accepts your explanation for a false positive.
+Both scanned files must score below 70% for the measurement to pass. A reviewer can accept an explanation separately. Keep the measured result and the reviewer's decision as distinct entries in the evidence.
 
 ## After the fix, re-check
 
